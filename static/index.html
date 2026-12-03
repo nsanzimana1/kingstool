@@ -160,7 +160,7 @@
         </div>
     </div>
 
-    <script>
+        <script>
         let currentUser = "";
         let isPaid = false;
         let pollingInterval = null;
@@ -175,31 +175,20 @@
 
             if (loginSuccessEmail) {
                 currentUser = loginSuccessEmail; 
-                
-                // Hide the login modal
                 document.getElementById("loginModal").classList.add("hidden");
-                
-                // Load their chat history
                 await loadChatHistory();
-                
-                // For now, show payment modal. (In the future, you can check the DB if they already paid)
                 document.getElementById("paymentModal").classList.remove("hidden");
-                
-                // Clean up the URL
                 window.history.replaceState({}, document.title, "/");
-                
             } else if (error) {
-                document.getElementById("loginStatus").innerText = "Google Login failed. Try again.";
+                // Show the exact error message from the backend
+                document.getElementById("loginStatus").innerText = decodeURIComponent(error);
             }
         });
 
-        // --- SIDEBAR & PROFILE ---
         function toggleSidebar() {
             const sidebar = document.getElementById("sidebar");
             sidebar.classList.toggle("open");
-            if (sidebar.classList.contains("open")) {
-                loadHistorySidebar(); 
-            }
+            if (sidebar.classList.contains("open")) { loadHistorySidebar(); }
         }
 
         function toggleTheme() {
@@ -225,28 +214,22 @@
                 document.getElementById("chatBox").innerHTML = "";
                 addMessage("ai", "History cleared. New session started.");
                 loadHistorySidebar();
-            } catch(e) {
-                alert("Failed to clear history.");
-            }
+            } catch(e) { alert("Failed to clear history."); }
         }
 
         async function loadHistorySidebar() {
             if (!currentUser) return;
-            
             document.getElementById("profileUsername").innerText = currentUser;
             const historyDiv = document.getElementById("historyList");
             historyDiv.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Loading...</p>`;
-
             try {
                 const res = await fetch(`/history/${currentUser}`);
                 const data = await res.json();
-                
                 historyDiv.innerHTML = "";
                 if (data.length === 0) {
                     historyDiv.innerHTML = `<p style="color:var(--text-muted); text-align:center;">No past searches yet.</p>`;
                     return;
                 }
-
                 const userMessages = data.filter(msg => msg.role === "user");
                 userMessages.reverse().forEach(msg => {
                     const item = document.createElement("div");
@@ -255,9 +238,7 @@
                     item.onclick = () => { addMessage("user", msg.message); toggleSidebar(); };
                     historyDiv.appendChild(item);
                 });
-            } catch (e) {
-                historyDiv.innerHTML = `<p style="color:#f87171;">Error loading history.</p>`;
-            }
+            } catch (e) { historyDiv.innerHTML = `<p style="color:#f87171;">Error loading history.</p>`; }
         }
 
         async function loadChatHistory() {
@@ -265,12 +246,8 @@
             const data = await res.json();
             const chatBox = document.getElementById("chatBox");
             chatBox.innerHTML = "";
-            
-            if (data.length === 0) {
-                addMessage("ai", "Welcome to Kingstool! How can I help you today?");
-            } else {
-                data.forEach(msg => addMessage(msg.role === "user" ? "user" : "ai", msg.message));
-            }
+            if (data.length === 0) { addMessage("ai", "Welcome to Kingstool! How can I help you today?"); }
+            else { data.forEach(msg => addMessage(msg.role === "user" ? "user" : "ai", msg.message)); }
         }
 
         function unlockChat() {
@@ -281,21 +258,17 @@
             addMessage("ai", "Payment verified. I am ready!");
         }
 
-        // --- PAYMENT ---
         async function initiatePayment() {
             const phone = document.getElementById("phoneInput").value;
             if (!phone) return alert("Enter phone number");
-
             document.getElementById("payBtn").disabled = true;
             document.getElementById("paymentStatus").innerText = "Sending USSD prompt...";
-
             const res = await fetch("/pay", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({username: currentUser, phone: phone})
             });
             const data = await res.json();
-
             if (data.success) {
                 document.getElementById("paymentStatus").innerText = "Check your phone...";
                 pollingInterval = setInterval(() => checkPaymentStatus(data.reference_id), 3000);
@@ -314,33 +287,27 @@
             }
         }
 
-        // --- MODES ---
         function setMode(mode) {
             currentMode = mode;
             document.getElementById("modeChat").classList.remove("active");
             document.getElementById("modeImage").classList.remove("active");
             document.getElementById("modeVideo").classList.remove("active");
             document.getElementById("mode" + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add("active");
-            
             const input = document.getElementById("messageInput");
             if (mode === "image") input.placeholder = "Describe the image...";
             else if (mode === "video") input.placeholder = "Describe the video...";
             else input.placeholder = "Type a message...";
         }
 
-        // --- DOCUMENTS ---
         async function generateDoc(fileType) {
             if (!isPaid) return alert("Please pay first.");
             const input = document.getElementById("messageInput");
             const prompt = input.value.trim();
             if (!prompt) return alert("Type what you want the document to be about.");
-            
             addMessage("user", `Generate ${fileType}: ${prompt}`);
             input.value = "";
-            
             const loadingId = "loading-" + Date.now();
             addMessage("ai", `Writing your ${fileType} file...`, loadingId);
-
             try {
                 const response = await fetch("/generate-file", {
                     method: "POST",
@@ -349,25 +316,20 @@
                 });
                 const data = await response.json();
                 document.getElementById(loadingId).remove();
-                
                 if (response.ok) {
                     const chatBox = document.getElementById("chatBox");
                     const wrapper = document.createElement("div");
                     wrapper.className = "message-wrapper ai";
-                    wrapper.innerHTML = `<div class="message ai"><p>${data.message}</p>
-                                        <a href="${data.url}" download style="display:inline-block; margin-top:8px; padding:8px 12px; background:var(--accent); color:white; text-decoration:none; border-radius:6px; font-weight:bold;">⬇️ Download File</a></div>`;
+                    wrapper.innerHTML = `<div class="message ai"><p>${data.message}</p><a href="${data.url}" download style="display:inline-block; margin-top:8px; padding:8px 12px; background:var(--accent); color:white; text-decoration:none; border-radius:6px; font-weight:bold;">⬇️ Download File</a></div>`;
                     chatBox.appendChild(wrapper);
                     chatBox.scrollTop = chatBox.scrollHeight;
-                } else {
-                    addMessage("ai", "Error: " + data.detail);
-                }
+                } else { addMessage("ai", "Error: " + data.detail); }
             } catch (err) {
                 document.getElementById(loadingId).remove();
                 addMessage("ai", "Network error generating file.");
             }
         }
 
-        // --- FILE UPLOAD ---
         function handleFileSelect() {
             const fileInput = document.getElementById('fileInput');
             if (fileInput.files.length > 0) {
@@ -377,16 +339,13 @@
             }
         }
 
-        // --- SEND MESSAGE ---
         async function sendMessage() {
             if (!isPaid) return;
             const input = document.getElementById("messageInput");
             const message = input.value.trim();
             if (!message && !selectedFile) return;
-
             if (message) addMessage("user", message);
             input.value = "";
-
             const loadingId = "loading-" + Date.now();
             
             if (selectedFile) {
@@ -394,7 +353,6 @@
                 const formData = new FormData();
                 formData.append("file", selectedFile);
                 const queryUrl = `/upload-document?username=${currentUser}&prompt=${encodeURIComponent(message || "Summarize this document")}`;
-                
                 try {
                     const response = await fetch(queryUrl, { method: "POST", body: formData });
                     const data = await response.json();
@@ -405,7 +363,6 @@
                     document.getElementById(loadingId).remove();
                     addMessage("ai", "Network error during upload.");
                 }
-                
                 selectedFile = null;
                 document.getElementById("fileInput").value = "";
                 document.getElementById("messageInput").placeholder = "Type a message...";
@@ -421,7 +378,6 @@
                 const bodyData = currentMode === "chat" 
                     ? { username: currentUser, message: message } 
                     : { username: currentUser, prompt: message };
-
                 const response = await fetch(endpoint, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -429,12 +385,10 @@
                 });
                 const data = await response.json();
                 document.getElementById(loadingId).remove();
-                
                 if (!response.ok) {
                     addMessage("ai", "Error: " + (data.detail || "Unknown error"));
                     return;
                 }
-
                 if (currentMode === "chat") {
                     addMessage("ai", data.reply);
                 } else if (currentMode === "image") {
@@ -458,13 +412,10 @@
             }
         }
 
-        // --- UTILITIES ---
         function addMessage(sender, text, id = null) {
             const chatBox = document.getElementById("chatBox");
-            
             const wrapper = document.createElement("div");
             wrapper.className = `message-wrapper ${sender}`;
-            
             const msgDiv = document.createElement("div");
             msgDiv.className = `message ${sender}`;
             msgDiv.innerText = text;
@@ -480,7 +431,6 @@
                 `;
                 wrapper.appendChild(actions);
             }
-
             chatBox.appendChild(wrapper);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
@@ -494,14 +444,10 @@
             if ('speechSynthesis' in window) {
                 const utterance = new SpeechSynthesisUtterance(text);
                 window.speechSynthesis.speak(utterance);
-            } else {
-                alert("Your browser doesn't support text-to-speech.");
-            }
+            } else { alert("Your browser doesn't support text-to-speech."); }
         }
 
-        function handleKeyPress(e) {
-            if (e.key === "Enter") sendMessage();
-        }
+        function handleKeyPress(e) { if (e.key === "Enter") sendMessage(); }
     </script>
 </body>
 </html>
