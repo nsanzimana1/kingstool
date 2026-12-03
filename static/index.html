@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kingstool AI</title>
+        <link rel="icon" type="image/png" href="/static/logo.png">
+        <link rel="apple-touch-icon" href="/static/logo.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <style>
         /* Base Variables for Themes */
         :root {
@@ -27,9 +30,11 @@
             --border: #cbd5e1;
         }
 
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-main); margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; transition: background 0.3s, color 0.3s; }
-        .container { background-color: var(--bg-panel); width: 100vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; transition: background 0.3s; }
+               body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-main); margin: 0; display: flex; justify-content: center; align-items: center; height: 100dvh; overflow: hidden; transition: background 0.3s, color 0.3s; }
+        .container { background-color: var(--bg-panel); width: 100vw; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; position: relative; transition: background 0.3s; }
         
+        /* Find .input-area and update it */
+        .input-area { padding: 10px 15px 25px 15px; display: flex; gap: 10px; background-color: var(--bg-main); }
         /* Header */
         .header { background-color: var(--accent); padding: 10px 15px; display: flex; align-items: center; justify-content: space-between; font-size: 1.2rem; font-weight: bold; z-index: 10; color: white; }
         .header-title { display: flex; align-items: center; gap: 10px; }
