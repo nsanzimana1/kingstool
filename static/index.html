@@ -83,15 +83,16 @@
 </head>
 <body>
 
-    <!-- Login Modal -->
+      <!-- Login Modal -->
     <div id="loginModal" class="modal">
         <div class="modal-content">
             <h2>Login to Kingstool</h2>
-            <p style="font-size: 0.9rem; color: var(--text-muted);">New? Enter a username and password to create an account.</p>
-            <input type="text" id="loginUser" placeholder="Username" />
-            <input type="password" id="loginPass" placeholder="Password" />
-            <button onclick="login()" style="width:100%; padding:12px; border-radius:8px; border:none; background-color:var(--accent); color:white; font-weight:bold; cursor:pointer; margin-bottom:10px;">Login / Register</button>
-            <p id="loginStatus" style="color: #fbbf24;"></p>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Sign in to access your AI assistant.</p>
+            <a href="/auth/google/login" style="display: block; padding: 12px; background: white; color: #333; text-align: center; border-radius: 8px; text-decoration: none; font-weight: bold; border: 1px solid #ccc;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" style="height: 18px; vertical-align: middle; margin-right: 8px;">
+                Sign in with Google
+            </a>
+            <p id="loginStatus" style="color: #fbbf24; margin-top: 15px;"></p>
         </div>
     </div>
 
